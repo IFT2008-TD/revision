@@ -721,4 +721,212 @@ class TableHachage:
 \end{enumerate}
 \fi
 
+% ==================================================================
+\section*{Exercice 5 --- Partition et construction récursive d'un arbre binaire de recherche}
+
+On considère des listes Python d'éléments \emph{distincts} et comparables.
+
+\paragraph{Partie A --- Partition.}
+\begin{enumerate}[label=\alph*)]
+  \item Écrivez une fonction \texttt{partition(e, n)} qui reçoit une liste \texttt{e}
+        quelconque et un indice \texttt{n} valide dans \texttt{e}. Elle retourne une nouvelle
+        liste qui contient les mêmes éléments que \texttt{e}, dans laquelle le
+        \emph{pivot} \texttt{e[n]} est précédé de tous les éléments plus petits que lui et
+        suivi de tous les éléments plus grands. L'ordre à l'intérieur de chacune des deux
+        parties est sans importance. Par exemple, \texttt{partition([7, 3, 9, 1, 8, 2, 6], 0)}
+        peut retourner \texttt{[3, 1, 2, 6, 7, 9, 8]}.
+        \textbf{Contrainte :} la fonction doit s'exécuter en $O(\texttt{len(e)})$. Justifiez.
+  \item À quelle position le pivot se trouve-t-il dans la liste retournée ?
+  \item Chacune des trois fonctions suivantes produit un résultat correct. Expliquez pourquoi
+        aucune ne respecte la contrainte de a), et donnez sa complexité.
+\begin{lstlisting}[language=Python]
+def partition_1(e, n):
+    r = [e[n]]
+    for x in e:
+        if x < e[n]:
+            r.insert(0, x)
+        elif x > e[n]:
+            r.append(x)
+    return r
+
+def partition_2(e, n):
+    petits, grands = [], []
+    for x in e:
+        if x < e[n]:
+            petits = petits + [x]
+        elif x > e[n]:
+            grands = grands + [x]
+    return petits + [e[n]] + grands
+
+def partition_3(e, n):
+    return sorted(e)
+\end{lstlisting}
+\end{enumerate}
+
+\paragraph{Partie B --- Construction d'un arbre binaire de recherche.}
+Les nœuds sont représentés par la classe suivante :
+\begin{lstlisting}[language=Python]
+class Noeud:
+    def __init__(self, cle, gauche=None, droite=None):
+        self.cle = cle
+        self.gauche = gauche
+        self.droite = droite
+\end{lstlisting}
+\begin{enumerate}[label=\alph*),resume]
+  \item Soit \texttt{e} une liste \emph{triée} et \texttt{m = len(e) // 2}. Que retourne
+        \texttt{partition(e, m)} ? Où se trouve le pivot ?
+  \item Écrivez une fonction récursive \texttt{construire(e)} qui utilise \texttt{partition}
+        pour construire un arbre binaire de recherche à partir d'une liste triée de clés
+        distinctes, et qui retourne sa racine (\texttt{None} pour une liste vide).
+  \item Dessinez l'arbre obtenu pour \texttt{e = [2, 5, 8, 11, 14, 17, 21, 25, 30, 33]}.
+  \item Démontrez que \texttt{construire(e)} retourne bien un arbre binaire de recherche, et
+        que sa hauteur vaut $\lfloor \log_2 n \rfloor$ pour $n = \texttt{len(e)} \ge 1$.
+  \item Quelle est la complexité de \texttt{construire} ? Comme \texttt{e} est triée, on peut
+        faire mieux : écrivez une version en $O(n)$.
+  \item On applique maintenant la même idée à une liste \emph{non triée}. Modifiez
+        \texttt{partition} pour qu'elle retourne aussi la position du pivot, et adaptez
+        \texttt{construire}. L'arbre obtenu est-il encore un arbre binaire de recherche ?
+        Est-il encore équilibré ? Quel algorithme de tri bien connu reconnaissez-vous ?
+\end{enumerate}
+
+\ifsolutions
+\solution
+\begin{enumerate}[label=\alph*)]
+  \item
+\begin{lstlisting}[language=Python]
+def partition(e, n):
+    pivot = e[n]
+    petits = [x for x in e if x < pivot]
+    grands = [x for x in e if x > pivot]
+    return petits + [pivot] + grands
+\end{lstlisting}
+        Chacune des deux compréhensions parcourt \texttt{e} une fois, avec une comparaison
+        et un ajout en fin de liste par élément. Un ajout en fin de liste coûte $O(1)$
+        amorti, comme \texttt{append} pour un vecteur dynamique. La concaténation finale
+        copie $n$ éléments. Le total est $O(n)$, avec $O(n)$ d'espace supplémentaire. Comme
+        les éléments sont distincts, seul le pivot vérifie ni \texttt{x < pivot} ni
+        \texttt{x > pivot} : aucun élément n'est perdu ni dupliqué.
+
+  \item À l'indice $k = \texttt{len(petits)}$, c'est-à-dire le nombre d'éléments plus petits
+        que le pivot. C'est son \emph{rang} : la position qu'il occuperait dans la liste triée.
+
+  \item
+        \begin{itemize}
+          \item \texttt{partition\_1} : \texttt{insert(0, x)} décale tous les éléments déjà
+                présents, en $O(\texttt{len(r)})$. Si la plupart des éléments sont plus petits
+                que le pivot, on fait $1 + 2 + \dots + n$ décalages, soit $\Theta(n^2)$.
+          \item \texttt{partition\_2} : \texttt{petits + [x]} crée une \emph{nouvelle} liste
+                et y copie tous les éléments de \texttt{petits}. La $i$-ième concaténation
+                coûte $O(i)$, d'où $\Theta(n^2)$ au total. Il fallait écrire
+                \texttt{petits.append(x)}, en $O(1)$ amorti.
+          \item \texttt{partition\_3} : le tri coûte $\Theta(n \log n)$ comparaisons (borne
+                inférieure des tris par comparaison). Il fait aussi beaucoup plus que ce qui est
+                demandé : il ordonne l'intérieur de chaque partie, ce qui est inutile.
+        \end{itemize}
+
+  \item Une liste triée est déjà partitionnée autour de chacun de ses éléments :
+        \texttt{partition(e, m)} retourne une liste égale à \texttt{e}, et le pivot
+        \texttt{e[m]} reste à l'indice $m$, puisque exactement $m$ éléments sont plus petits
+        que lui. Le pivot est donc l'élément \emph{médian}.
+
+  \item
+\begin{lstlisting}[language=Python]
+def construire(e):
+    if not e:                                   # cas de base : arbre vide
+        return None
+    m = len(e) // 2
+    r = partition(e, m)                         # r[m] est le pivot (médian)
+    return Noeud(r[m],
+                 construire(r[:m]),             # clés < pivot
+                 construire(r[m + 1:]))         # clés > pivot
+\end{lstlisting}
+
+  \item Racine $e[5] = 17$, gauche \texttt{[2, 5, 8, 11, 14]}, droite
+        \texttt{[21, 25, 30, 33]}, et ainsi de suite :
+        \begin{center}
+        \begin{forest} arbre
+          [17
+            [8
+              [5 [2] [, vide]]
+              [14 [11] [, vide]]
+            ]
+            [30
+              [25 [21] [, vide]]
+              [33]
+            ]
+          ]
+        \end{forest}
+        \end{center}
+        Préordre : \cle{17 8 5 2 14 11 30 25 21 33} ; hauteur $3 = \lfloor \log_2 10 \rfloor$.
+
+  \item \emph{Arbre binaire de recherche}, par récurrence forte sur $n$. Pour $n = 0$,
+        l'arbre vide est un ABR. Pour $n \ge 1$, \texttt{partition} garantit que toutes les
+        clés de \texttt{r[:m]} sont inférieures à la racine \texttt{r[m]} et que toutes celles de
+        \texttt{r[m+1:]} lui sont supérieures. Ces deux listes sont triées et plus courtes que
+        $n$. Par hypothèse de récurrence, les deux sous-arbres sont des ABR. L'arbre entier est
+        donc un ABR.
+
+        \emph{Hauteur.} Le sous-arbre gauche a $\lfloor n/2 \rfloor$ nœuds et le droit
+        $n - 1 - \lfloor n/2 \rfloor \le \lfloor n/2 \rfloor$ nœuds. La hauteur est une
+        fonction croissante de $n$, ce qui se montre par la même récurrence. On a donc
+        $h(1) = 0$ et $h(n) = 1 + h(\lfloor n/2 \rfloor)$ pour $n \ge 2$. Supposons
+        $h(j) = \lfloor \log_2 j \rfloor$ pour tout $1 \le j < n$ :
+        \[
+          h(n) = 1 + \lfloor \log_2 \lfloor n/2 \rfloor \rfloor
+               = \lfloor \log_2 (2 \lfloor n/2 \rfloor) \rfloor
+               = \lfloor \log_2 n \rfloor ,
+        \]
+        car $n$ et $2\lfloor n/2 \rfloor$ ne diffèrent que du bit de poids faible. L'arbre
+        a donc la hauteur minimale possible pour $n$ nœuds.
+
+  \item Chaque appel sur $n$ éléments effectue une partition et deux tranches, en
+        $\Theta(n)$ : $T(n) = 2T(n/2) + \Theta(n)$, soit $T(n) = \Theta(n \log n)$ (comme le tri
+        fusion). Or, d'après d), la partition ne change rien à une liste triée : elle est
+        inutile. En travaillant avec des indices, sans copier de tranches :
+\begin{lstlisting}[language=Python]
+def construire_lineaire(e, debut=0, fin=None):
+    if fin is None:
+        fin = len(e)
+    if debut >= fin:                            # sous-liste vide
+        return None
+    m = (debut + fin) // 2
+    return Noeud(e[m],
+                 construire_lineaire(e, debut, m),
+                 construire_lineaire(e, m + 1, fin))
+\end{lstlisting}
+        Cette fois $T(n) = 2T(n/2) + O(1) = O(n)$ : un appel en $O(1)$ par nœud, plus un appel
+        par sous-arbre vide.
+
+  \item
+\begin{lstlisting}[language=Python]
+def partition(e, n):
+    pivot = e[n]
+    petits = [x for x in e if x < pivot]
+    grands = [x for x in e if x > pivot]
+    return petits + [pivot] + grands, len(petits)
+
+def construire(e):
+    if not e:
+        return None
+    r, k = partition(e, len(e) // 2)
+    return Noeud(r[k], construire(r[:k]), construire(r[k + 1:]))
+\end{lstlisting}
+        \begin{itemize}
+          \item C'est encore un ABR : la preuve de g) n'utilise que la propriété de la
+                partition, pas le fait que \texttt{e} soit triée.
+          \item Il n'est plus forcément équilibré : l'élément du milieu d'une liste non triée
+                n'est pas le médian. Si le pivot est chaque fois le minimum ou le maximum de sa
+                sous-liste, l'arbre dégénère en liste de hauteur $n - 1$, et la construction
+                coûte $\Theta(n^2)$. Avec un indice de pivot tiré au hasard, la hauteur
+                \emph{espérée} est $O(\log n)$. Pour garantir l'équilibre, il faut prendre
+                pour pivot le vrai médian, qu'on trouve en $O(n)$ (sélection rapide, ou
+                « médiane des médianes » dans le pire cas). On obtient alors $O(n \log n)$ au
+                total, ce qui n'est pas mieux que trier puis appliquer la version linéaire de h).
+          \item C'est le \emph{tri rapide} (quicksort) : l'arbre construit est exactement son
+                arbre d'appels récursifs, et le parcours en ordre symétrique de l'arbre donne
+                la liste triée.
+        \end{itemize}
+\end{enumerate}
+\fi
+
 \end{document}
