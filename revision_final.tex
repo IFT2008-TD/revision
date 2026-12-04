@@ -39,6 +39,7 @@
   numbers=left,
   numberstyle=\tiny,
   literate={é}{{\'e}}1 {è}{{\`e}}1 {à}{{\`a}}1 {ô}{{\^o}}1 {ê}{{\^e}}1
+           {î}{{\^i}}1 {ù}{{\`u}}1 {ç}{{\c c}}1 {É}{{\'E}}1 {â}{{\^a}}1
 }
 
 % Styles d'arbres
@@ -454,6 +455,270 @@ $20 \to 28 \to 30 \to \text{NIL}$ rencontre 30 et NIL ; $20 \to 28 \to 25 \to 27
 rencontre 25 et NIL. Propriétés : la racine est noire ; aucun nœud rouge n'a d'enfant rouge
 (10 a pour enfants 5 et 15, noirs ; 28 a pour enfants 25 et 30, noirs ; 1 et 27 n'ont que des
 NIL) ; tous les chemins vers une feuille NIL ont la même hauteur noire.
+\fi
+
+% ==================================================================
+\section*{Exercice 4 --- Table de hachage et attaque par collisions}
+
+Alice développe une application web en Python. Pour chaque requête, les paramètres reçus
+(des chaînes de caractères choisies par le client) sont rangés dans sa propre table de
+hachage, qui gère les collisions par \emph{chaînage externe}. Son code, ci-dessous, est
+publié sur GitHub.
+
+\begin{lstlisting}[language=Python]
+class TableHachage:
+    CAPACITE = 1024                      # fixe : jamais de redimensionnement
+
+    def __init__(self):
+        self.alveoles = [[] for _ in range(self.CAPACITE)]
+        self.taille = 0
+
+    def _hash(self, cle):
+        h = 0
+        for c in cle:
+            h += ord(c)                  # somme des codes des caractères
+        return h % self.CAPACITE
+
+    def inserer(self, cle, valeur):
+        alveole = self.alveoles[self._hash(cle)]
+        for i, (k, _) in enumerate(alveole):
+            if k == cle:                 # clé déjà présente : on remplace
+                alveole[i] = (cle, valeur)
+                return
+        alveole.append((cle, valeur))
+        self.taille += 1
+
+    def chercher(self, cle):
+        for k, v in self.alveoles[self._hash(cle)]:
+            if k == cle:
+                return v
+        raise KeyError(cle)
+\end{lstlisting}
+
+Bob, un utilisateur malveillant, a lu ce code et peut envoyer à l'application des requêtes
+contenant autant de paramètres qu'il le souhaite, avec les noms de son choix.
+
+\paragraph{Partie A --- La table d'Alice.}
+\begin{enumerate}[label=\alph*)]
+  \item Relevez au moins trois défauts de la fonction de hachage et de la gestion de la
+        capacité.
+  \item Même sans adversaire, quel est le coût moyen d'une recherche lorsque la table
+        contient $n = 10^6$ clés réparties « au mieux » ?
+  \item Expliquez comment Bob peut construire une suite arbitrairement longue de clés
+        \emph{distinctes} qui tombent toutes dans la même alvéole. Donnez des exemples
+        concrets.
+  \item Quel est le coût total de l'insertion des $n$ clés de Bob ? Estimez-le pour
+        $n = 10^5$ et expliquez pourquoi une seule requête de Bob peut paralyser le serveur.
+\end{enumerate}
+
+\paragraph{Partie B --- Alice corrige sa fonction de hachage.}
+\begin{enumerate}[label=\alph*),resume]
+  \item Alice remplace d'abord la capacité par le nombre premier $1031$, sans toucher au
+        reste. Bob est-il gêné ?
+  \item Alice adopte ensuite le hachage polynomial de Java (méthode de Horner, base 31,
+        sur 32 bits), utilise une capacité première et redimensionne la table dès que
+        $\lambda > 1$ :
+\begin{lstlisting}[language=Python]
+    def _hash(self, cle):
+        h = 0
+        for c in cle:
+            h = (31 * h + ord(c)) & 0xFFFFFFFF   # modulo 2**32
+        return h % self.capacite
+\end{lstlisting}
+        Calculez le hachage (avant le modulo) de \cle{"Aa"} et de \cle{"BB"}. Déduisez-en une
+        attaque qui fonctionne \emph{quelle que soit la capacité}, même après
+        redimensionnement.
+  \item Plus généralement, montrez que \emph{toute} fonction de hachage fixée et connue de
+        Bob peut être attaquée. Quel est le véritable problème ?
+\end{enumerate}
+
+\paragraph{Partie C --- Le hachage universel.}
+Une famille $\mathcal{H}$ de fonctions $U \to \{0, \dots, m-1\}$ est dite \emph{universelle}
+si, pour toutes clés $x \neq y$ de $U$,
+$\Pr_{h \in \mathcal{H}}\bigl[h(x) = h(y)\bigr] \le \tfrac1m$, où $h$ est tirée
+uniformément dans $\mathcal{H}$. Pour des entiers $0 \le k < p$ avec $p$ premier, la famille
+de Carter et Wegman
+\[
+  h_{a,b}(k) = \bigl((a k + b) \bmod p\bigr) \bmod m,
+  \qquad a \in \{1, \dots, p-1\},\ b \in \{0, \dots, p-1\},
+\]
+est universelle.
+\begin{enumerate}[label=\alph*),resume]
+  \item Modifiez le code d'Alice pour que la fonction de hachage soit tirée au hasard dans
+        une famille universelle à la création de la table (et à chaque redimensionnement).
+        Les clés étant des chaînes, il faut d'abord les convertir en entiers de
+        $\{0, \dots, p-1\}$ d'une façon qui, elle aussi, dépende d'un paramètre secret.
+  \item Bob a toujours accès au code source. Pourquoi ne peut-il plus construire de clés qui
+        entrent en collision ? Quel est le coût moyen d'une opération, quelles que soient les
+        $n$ clés qu'il choisit ?
+  \item Pourquoi faut-il utiliser \texttt{random.SystemRandom} (ou le module
+        \texttt{secrets}) plutôt que \texttt{random.randrange} ? Quelle hypothèse sur
+        Bob la garantie du hachage universel suppose-t-elle ?
+\end{enumerate}
+
+\ifsolutions
+\solution
+\begin{enumerate}[label=\alph*)]
+  \item Défauts :
+        \begin{itemize}
+          \item la somme des codes est \emph{invariante par permutation} : toutes les anagrammes
+                (\cle{"chien"}, \cle{"niche"}, \cle{"chine"}) entrent en collision ;
+          \item elle prend très peu de valeurs : une chaîne ASCII de 10 caractères a une somme
+                inférieure à $1280$, concentrée autour de sa moyenne ; une bonne partie des
+                1024 alvéoles reste vide et les autres débordent ;
+          \item des modifications compensées (\cle{"ac"} et \cle{"bb"} : $97 + 99 = 98 + 98$)
+                ne changent pas la valeur ;
+          \item la capacité est fixe : le facteur de charge $\lambda = n/1024$ croît sans
+                limite ;
+          \item la capacité est une puissance de 2 : le modulo ne garde que les 10 bits de
+                poids faible (ce défaut est secondaire ici, la somme étant déjà mauvaise) ;
+          \item la fonction est \emph{déterministe et publique} : c'est le défaut fondamental,
+                qui sera exploité aux parties A et B.
+        \end{itemize}
+
+  \item Avec une répartition parfaite, chaque alvéole contient $n/1024 \approx 977$ clés : une
+        recherche coûte $\Theta(1 + \lambda) = \Theta(n)$ (à une constante $1/1024$ près),
+        et non $O(1)$. Sans redimensionnement, la table n'est qu'une liste découpée en 1024 morceaux.
+
+  \item Il suffit que les clés aient la même somme de codes. Deux constructions :
+        \begin{itemize}
+          \item les anagrammes d'une même chaîne : les $10! = 3\,628\,800$ permutations de
+                \cle{"abcdefghij"} sont des clés distinctes de même hachage ;
+          \item des concaténations de blocs \cle{"ac"} et \cle{"bb"}, de même somme $196$ :
+                avec $j$ blocs, on obtient $2^j$ clés distinctes de même hachage
+                (\cle{"acac"}, \cle{"acbb"}, \cle{"bbac"}, \cle{"bbbb"}, \dots). Pour $j = 17$,
+                cela donne $131\,072$ clés de 34 caractères.
+        \end{itemize}
+        Les collisions ont lieu \emph{avant} le modulo : toutes les clés tombent dans la même alvéole.
+
+  \item La $i$-ième insertion parcourt toute la liste (qui contient déjà $i - 1$ clés) pour
+        vérifier que la clé n'est pas un doublon. Coût total :
+        $\sum_{i=1}^{n} (i-1) = \tfrac{n(n-1)}{2} = \Theta(n^2)$.
+        Pour $n = 10^5$ : environ $5 \times 10^9$ comparaisons de chaînes, soit de l'ordre
+        de plusieurs minutes en Python, pour une requête de quelques mégaoctets. Bob
+        envoie quelques requêtes de ce genre en parallèle et le serveur ne répond plus à
+        personne : c'est un \emph{déni de service par complexité algorithmique}. Ce type
+        d'attaque (« hash flooding ») a touché PHP, Java, Python, Ruby et ASP.NET en 2011.
+
+  \item Non. Ses clés ont toutes \emph{la même somme}, donc le même reste modulo $1031$ comme
+        modulo n'importe quelle capacité. Une capacité première ne répartit mieux que des
+        valeurs de hachage \emph{différentes} ; elle ne peut rien contre des valeurs égales.
+
+  \item $h(\cle{"Aa"}) = 31 \cdot 65 + 97 = 2112$ et $h(\cle{"BB"}) = 31 \cdot 66 + 66 = 2112$.
+        Par la méthode de Horner, pour deux chaînes $u$ et $v$ :
+        \[ h(uv) = \bigl(h(u) \cdot 31^{|v|} + h(v)\bigr) \bmod 2^{32} . \]
+        Donc si $h(u) = h(u')$ avec $|u| = |u'|$, et $h(v) = h(v')$ avec $|v| = |v'|$, alors
+        $h(uv) = h(u'v')$. Toutes les concaténations de $j$ blocs pris parmi \cle{"Aa"} et
+        \cle{"BB"} ont donc le \emph{même hachage sur 32 bits}. On obtient ainsi $2^j$ clés
+        distinctes. Comme elles sont égales avant le modulo, elles tombent dans la même alvéole
+        pour toute capacité, et un redimensionnement les remet toutes ensemble (en coûtant
+        lui aussi $\Theta(n^2)$).
+
+  \item Une fonction fixée $h : U \to \{0, \dots, m-1\}$ envoie au moins $|U|/m$ clés dans une
+        même alvéole (principe des tiroirs). Comme $|U|$ est immense (toutes les chaînes),
+        ces clés existent, et Bob, qui connaît $h$, peut les trouver hors ligne : il calcule
+        $h$ sur des chaînes quelconques et garde celles qui tombent dans l'alvéole 0, ce qui demande environ $m$
+        essais par clé. Il peut aussi exploiter la structure algébrique de $h$, comme en
+        f). Le problème n'est donc pas la qualité de $h$ : c'est qu'elle est \emph{fixée et
+        connue}. La bonne performance « en moyenne » du hachage suppose des clés
+        aléatoires, mais Bob choisit les pires clés.
+
+  \item On tire au hasard, à l'exécution, des paramètres secrets. Avec $p = 2^{61} - 1$
+        (premier de Mersenne) :
+\begin{lstlisting}[language=Python]
+import random
+
+class TableHachage:
+    P = (1 << 61) - 1                    # nombre premier, très grand devant m
+
+    def __init__(self, capacite=16):
+        self._rng = random.SystemRandom()   # aléa du système d'exploitation
+        self._allouer(capacite)
+
+    def _allouer(self, capacite):
+        self.capacite = capacite
+        self.alveoles = [[] for _ in range(capacite)]
+        self.taille = 0
+        # Tirage d'une fonction dans la famille : paramètres secrets
+        self.x = self._rng.randrange(1, self.P)
+        self.a = self._rng.randrange(1, self.P)
+        self.b = self._rng.randrange(0, self.P)
+
+    def _hash(self, cle):
+        # 1) chaîne -> entier de [0, P) : polynôme évalué en x secret
+        k = 0
+        for c in cle:
+            k = (k * self.x + ord(c) + 1) % self.P   # +1 : pas de coefficient nul
+        # 2) entier -> alvéole : famille universelle de Carter-Wegman
+        return ((self.a * k + self.b) % self.P) % self.capacite
+
+    def inserer(self, cle, valeur):
+        alveole = self.alveoles[self._hash(cle)]
+        for i, (k, _) in enumerate(alveole):
+            if k == cle:
+                alveole[i] = (cle, valeur)
+                return
+        alveole.append((cle, valeur))
+        self.taille += 1
+        if self.taille > self.capacite:          # lambda > 1
+            self._redimensionner()
+
+    def _redimensionner(self):
+        anciennes = [paire for alv in self.alveoles for paire in alv]
+        self._allouer(2 * self.capacite)         # nouvelle fonction tirée
+        for k, v in anciennes:
+            self.inserer(k, v)
+
+    def chercher(self, cle):                     # inchangée
+        for k, v in self.alveoles[self._hash(cle)]:
+            if k == cle:
+                return v
+        raise KeyError(cle)
+\end{lstlisting}
+        Remarques :
+        \begin{itemize}
+          \item Étape 1 : pour deux chaînes distinctes $s \neq t$ de longueur au plus $L$, la
+                différence de leurs polynômes est un polynôme non nul (grâce au $+1$, les
+                coefficients sont non nuls, donc des longueurs différentes donnent des degrés
+                différents) de degré $< L$. Il a au plus $L - 1$ racines dans $\mathbb{Z}_p$,
+                donc $\Pr_x[k_s = k_t] \le L/p$, ce qui est négligeable pour $p \approx 2{,}3 \times 10^{18}$.
+          \item Étape 2 : si $k_s \neq k_t$, la famille de Carter et Wegman donne une
+                collision avec probabilité au plus $1/m$. Au total :
+                $\Pr[\text{collision}] \le \tfrac1m + \tfrac{L}{p}$.
+          \item Avec ce hachage, la capacité n'a plus besoin d'être première (ici, une
+                puissance de 2) : c'est $p$ qui doit l'être.
+        \end{itemize}
+
+  \item Bob voit l'algorithme, mais pas les valeurs de $x$, $a$ et $b$. Elles sont tirées au
+        démarrage, à partir de l'aléa du système, et changent à chaque table et à chaque
+        redimensionnement. Toute suite de clés qu'il choisit est fixée \emph{avant} le
+        tirage. Pour une telle suite, l'espérance du nombre de clés dans l'alvéole d'une
+        clé $x$ est, par linéarité,
+        \[
+          1 + \sum_{y \neq x} \Pr[h(y) = h(x)] \le 1 + \frac{n-1}{m} \le 1 + \lambda .
+        \]
+        Avec $\lambda \le 1$ (grâce au redimensionnement), chaque opération coûte $O(1)$
+        en moyenne. Les $n$ insertions coûtent $O(n)$ en moyenne au lieu de $\Theta(n^2)$,
+        \emph{quelles que soient les clés}. L'aléa ne vient plus des données (que Bob
+        contrôle) mais de l'algorithme (que Bob ne contrôle pas). Les collisions
+        \cle{"Aa"}/\cle{"BB"} ne sont plus que des clés ordinaires.
+
+  \item \texttt{random} utilise le Mersenne Twister, un générateur \emph{prévisible} : après
+        avoir observé 624 sorties de 32 bits, on peut reconstituer son état et prédire
+        toutes les suivantes. Si l'application expose d'autres valeurs tirées avec
+        \texttt{random}, Bob pourrait retrouver $x$, $a$ et $b$. \texttt{SystemRandom}
+        (\texttt{os.urandom}) n'a pas ce défaut.
+
+        La garantie suppose un adversaire \emph{oblivieux} : les clés de Bob ne doivent pas
+        dépendre de la fonction tirée. Si Bob pouvait observer les collisions, par exemple en
+        mesurant les temps de réponse de très nombreuses requêtes, il pourrait en principe
+        apprendre des informations sur les paramètres. C'est pourquoi, en pratique, Python
+        (depuis la version 3.4), Rust et d'autres langages hachent les chaînes avec
+        \emph{SipHash}, une fonction cryptographique à clé secrète tirée au lancement du
+        programme (voir \texttt{PYTHONHASHSEED}). Le principe reste celui de cet exercice :
+        une fonction tirée au hasard dans une famille, avec un paramètre que l'adversaire
+        ne connaît pas.
+\end{enumerate}
 \fi
 
 \end{document}
