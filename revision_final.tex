@@ -1,0 +1,459 @@
+\documentclass[11pt]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[french]{babel}
+\usepackage{lmodern}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{array}
+\usepackage{colortbl}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{babel}
+\usepackage{forest}
+
+% ------------------------------------------------------------------
+% Mettre \solutionsfalse pour produire la version étudiante (sans corrigé)
+\newif\ifsolutions
+\solutionstrue
+% ------------------------------------------------------------------
+
+% Couleurs définies dans le préambule (le « ! » est actif avec babel-french)
+\colorlet{rbrouge}{red!75!black}
+\colorlet{bordrouge}{red!50!black}
+\colorlet{fondsol}{blue!4}
+\colorlet{traitsol}{blue!50!black}
+\colorlet{tombe}{gray!30}
+
+\lstset{
+  language=C++,
+  basicstyle=\ttfamily\small,
+  keywordstyle=\bfseries\color{blue!60!black},
+  commentstyle=\itshape\color{green!40!black},
+  columns=fullflexible,
+  keepspaces=true,
+  frame=single,
+  numbers=left,
+  numberstyle=\tiny,
+  literate={é}{{\'e}}1 {è}{{\`e}}1 {à}{{\`a}}1 {ô}{{\^o}}1 {ê}{{\^e}}1
+}
+
+% Styles d'arbres
+\forestset{
+  arbre/.style={for tree={circle, draw, minimum size=2.1em, inner sep=1pt,
+                font=\small, s sep=7mm, l sep=5mm}},
+  rn/.style={for tree={circle, draw, minimum size=2.1em, inner sep=1pt,
+             font=\small\bfseries, s sep=6mm, l sep=5mm}},
+  R/.style={fill=rbrouge, text=white, draw=bordrouge},
+  N/.style={fill=black, text=white},
+  vide/.style={no edge, draw=none, fill=none, text=white}
+}
+
+\newcommand{\solution}{\par\medskip\noindent\textcolor{traitsol}{\textbf{Solution.}}\quad}
+\newcommand{\cle}[1]{\texttt{#1}}
+
+\title{IFT-2008 --- Algorithmes et structures de données\\[2pt]
+\large Exercices de révision pour l'examen final\ifsolutions\ (avec solutions)\fi}
+\date{}
+
+\begin{document}
+\maketitle
+
+% ==================================================================
+\section*{Exercice 1 --- Table de dispersion, adressage ouvert et sondage quadratique}
+
+On considère une table de dispersion de taille $m = 13$, initialement vide, qui gère les
+collisions par adressage ouvert avec \emph{sondage quadratique}. La fonction de dispersion
+est $h(k) = k \bmod 13$ et la $i$-ième position sondée ($i = 0, 1, 2, \dots$) est
+\[
+  h_i(k) = \bigl(h(k) + i^2\bigr) \bmod 13 .
+\]
+Les suppressions sont \emph{paresseuses} : une case libérée est marquée « supprimée » plutôt
+que remise à l'état « vide ». Comme dans l'implémentation de Weiss, une case marquée
+« supprimée » n'est \emph{jamais réutilisée} : une recherche (et donc une insertion) poursuit le
+sondage jusqu'à trouver la clé cherchée ou une case vide, et une nouvelle clé est placée dans
+cette case vide.
+
+\begin{enumerate}[label=\alph*)]
+  \item Insérez, dans l'ordre, les clés
+        \[ 18,\ 41,\ 22,\ 44,\ 59,\ 32,\ 31,\ 73 . \]
+        Pour chaque clé, donnez la suite des positions sondées, puis dessinez l'état final de la table.
+  \item On supprime la clé $44$. Donnez la suite des positions sondées lors de la
+        \emph{recherche} de la clé $31$ après cette suppression. Que se passerait-il si la case
+        de $44$ était simplement remise à « vide » ?
+  \item On insère ensuite la clé $57$. À quelle position est-elle placée ? Justifiez.
+  \item On tente ensuite d'insérer la clé $31$ une seconde fois. Donnez la suite des positions
+        sondées et le résultat de l'opération. Que se passerait-il si l'implémentation
+        n'allait pas au bout de la séquence de sondage, c'est-à-dire si elle insérait la clé
+        dans la première case « supprimée » rencontrée ? Quelle serait la conséquence d'une
+        suppression ultérieure de $31$ ?
+  \item Montrez que si $m$ est premier et que le facteur de charge vérifie
+        $\lambda \le \tfrac12$, une insertion trouve toujours une case libre. (Indice : montrez
+        que les positions $h_0(k), h_1(k), \dots, h_{\lfloor m/2 \rfloor}(k)$ sont toutes distinctes.)
+  \item Pourquoi est-il important que $m$ soit premier ? Illustrez en donnant l'ensemble des
+        positions atteignables par le sondage quadratique pour une clé telle que $h(k) = 0$
+        lorsque $m = 16$.
+  \item Au cours des insertions de a), le facteur de charge finit par dépasser $\tfrac12$.
+        À partir de quelle insertion ? Que ferait une implémentation bien conçue à ce moment,
+        et quelle serait la nouvelle taille de la table ?
+\end{enumerate}
+
+\ifsolutions
+\solution
+\begin{enumerate}[label=\alph*)]
+  \item
+  \begin{center}
+  \begin{tabular}{c c l l}
+    Clé & $h(k)$ & Positions sondées & Position finale \\ \hline
+    18 & 5 & 5 & 5 \\
+    41 & 2 & 2 & 2 \\
+    22 & 9 & 9 & 9 \\
+    44 & 5 & 5, 6 & 6 \\
+    59 & 7 & 7 & 7 \\
+    32 & 6 & 6, 7, 10 & 10 \\
+    31 & 5 & 5, 6, 9, 1 \quad ($5+9 = 14 \equiv 1$) & 1 \\
+    73 & 8 & 8 & 8 \\
+  \end{tabular}
+  \end{center}
+  État final :
+  \begin{center}
+  \begin{tabular}{|*{13}{>{\centering\arraybackslash}p{0.7cm}|}}
+    \multicolumn{1}{c}{\scriptsize 0} & \multicolumn{1}{c}{\scriptsize 1} &
+    \multicolumn{1}{c}{\scriptsize 2} & \multicolumn{1}{c}{\scriptsize 3} &
+    \multicolumn{1}{c}{\scriptsize 4} & \multicolumn{1}{c}{\scriptsize 5} &
+    \multicolumn{1}{c}{\scriptsize 6} & \multicolumn{1}{c}{\scriptsize 7} &
+    \multicolumn{1}{c}{\scriptsize 8} & \multicolumn{1}{c}{\scriptsize 9} &
+    \multicolumn{1}{c}{\scriptsize 10} & \multicolumn{1}{c}{\scriptsize 11} &
+    \multicolumn{1}{c}{\scriptsize 12} \\ \hline
+     & 31 & 41 &  &  & 18 & 44 & 59 & 73 & 22 & 32 &  &  \\ \hline
+  \end{tabular}
+  \end{center}
+
+  \item La case 6 est marquée supprimée. Recherche de $31$ ($h = 5$) : positions
+        $5$ (18, on continue), $6$ (supprimée, on continue), $9$ (22, on continue),
+        $1$ (31, trouvée) --- 4 sondages.
+        Si la case 6 était remise à « vide », la recherche s'arrêterait à la position 6 et
+        conclurait à tort que $31$ est absente : la chaîne de sondage serait coupée.
+
+  \item $57 \bmod 13 = 5$. Positions sondées : $5$ (18), $6$ (supprimée, on continue),
+        $9$ (22), $5 + 9 = 14 \equiv 1$ (31), $5 + 16 = 21 \equiv 8$ (73),
+        $5 + 25 = 30 \equiv 4$ (vide). La clé $57$ est placée en position $4$ ; la case 6 reste
+        marquée « supprimée ».
+        \begin{center}
+        \begin{tabular}{|*{13}{>{\centering\arraybackslash}p{0.7cm}|}}
+          \multicolumn{1}{c}{\scriptsize 0} & \multicolumn{1}{c}{\scriptsize 1} &
+          \multicolumn{1}{c}{\scriptsize 2} & \multicolumn{1}{c}{\scriptsize 3} &
+          \multicolumn{1}{c}{\scriptsize 4} & \multicolumn{1}{c}{\scriptsize 5} &
+          \multicolumn{1}{c}{\scriptsize 6} & \multicolumn{1}{c}{\scriptsize 7} &
+          \multicolumn{1}{c}{\scriptsize 8} & \multicolumn{1}{c}{\scriptsize 9} &
+          \multicolumn{1}{c}{\scriptsize 10} & \multicolumn{1}{c}{\scriptsize 11} &
+          \multicolumn{1}{c}{\scriptsize 12} \\ \hline
+           & 31 & 41 &  & 57 & 18 & \cellcolor{tombe}\scriptsize suppr. & 59 & 73 & 22 & 32 &  &  \\ \hline
+        \end{tabular}
+        \end{center}
+
+  \item $31 \bmod 13 = 5$. Positions sondées : $5$ (18), $6$ (supprimée, on continue),
+        $9$ (22), $1$ (31, active). La clé est trouvée : l'insertion est refusée (doublon) et
+        la table est inchangée.
+
+        Si l'implémentation s'arrêtait à la première case « supprimée » (position 6) pour y
+        placer la clé, elle ne verrait jamais la copie de $31$ en position 1 : la table
+        contiendrait $31$ \emph{deux fois} (positions 6 et 1). Une suppression ultérieure de
+        $31$ trouverait d'abord la copie en position 6 et la marquerait « supprimée », mais une
+        recherche de $31$ la trouverait encore en position 1 : la suppression semblerait avoir
+        échoué, et la taille de la table serait faussée. C'est pourquoi il faut parcourir la
+        séquence de sondage jusqu'à la clé ou jusqu'à une case vide avant de conclure qu'une
+        clé est absente.
+
+  \item Supposons $h_i(k) = h_j(k)$ avec $0 \le i < j \le \lfloor m/2 \rfloor$. Alors
+        $i^2 \equiv j^2 \pmod m$, donc $m \mid (j-i)(j+i)$. Comme $m$ est premier, $m$ divise
+        $j-i$ ou $j+i$. Or $0 < j - i < m$ et $0 < j + i \le 2\lfloor m/2\rfloor < m$ ($m$
+        impair), contradiction. Les $\lfloor m/2\rfloor + 1 = \lceil m/2 \rceil$ premières
+        positions sondées sont donc distinctes. Si $\lambda \le \tfrac12$, au plus
+        $\lfloor m/2 \rfloor$ cases sont occupées, donc au moins une de ces
+        $\lceil m/2 \rceil$ positions est libre.
+
+  \item Avec $m = 16$ et $h(k) = 0$ : $i^2 \bmod 16$ vaut $0, 1, 4, 9, 0, 9, 4, 1, 0, \dots$
+        Seules les positions $\{0, 1, 4, 9\}$ sont atteignables ; une insertion peut donc
+        échouer alors que la table est presque vide (4 cases occupées sur 16, $\lambda = 0{,}25$).
+        Avec $m$ premier, la preuve de d) garantit environ $m/2$ positions distinctes.
+
+  \item Après 6 insertions, $\lambda = 6/13 < \tfrac12$ ; l'insertion de $31$ (la 7\textsuperscript{e})
+        donne $\lambda = 7/13 > \tfrac12$. Une bonne implémentation procéderait alors à un \emph{redimensionnement} (« rehashing ») : allouer une table
+        de taille égale au plus petit nombre premier $\ge 2m = 26$, soit $29$, et y réinsérer
+        toutes les clés (non supprimées) avec $h(k) = k \bmod 29$. Les cases marquées
+        supprimées disparaissent à cette occasion.
+\end{enumerate}
+\fi
+
+% ==================================================================
+\section*{Exercice 2 --- Construction récursive d'un arbre binaire}
+
+Un arbre binaire (qui n'est \emph{pas} un arbre de recherche) contient 9 nœuds étiquetés par
+des lettres distinctes. On connaît deux de ses parcours :
+\begin{center}
+\begin{tabular}{l l}
+  Préordre :           & \cle{A B D E G H C F I} \\
+  Ordre symétrique :   & \cle{D B G E H A C I F}
+\end{tabular}
+\end{center}
+
+\begin{enumerate}[label=\alph*)]
+  \item Reconstruisez l'arbre en expliquant le raisonnement récursif utilisé.
+  \item Donnez le parcours en postordre de l'arbre obtenu.
+  \item Écrivez en C++ une fonction récursive qui construit l'arbre à partir des deux parcours,
+        en utilisant la structure suivante :
+\begin{lstlisting}
+struct Noeud {
+    char cle;
+    Noeud* gauche;
+    Noeud* droite;
+    explicit Noeud(char c) : cle(c), gauche(nullptr), droite(nullptr) {}
+};
+\end{lstlisting}
+  \item Quelle est la complexité de votre fonction dans le pire cas ? Comment la ramener à
+        $O(n)$ ?
+  \item Montrez par un contre-exemple que le préordre et le postordre ne suffisent pas, en
+        général, à déterminer un arbre binaire de façon unique.
+\end{enumerate}
+
+\ifsolutions
+\solution
+\begin{enumerate}[label=\alph*)]
+  \item Le premier élément du préordre est la racine ; sa position dans l'ordre symétrique
+        sépare le sous-arbre gauche (à sa gauche) du sous-arbre droit (à sa droite). On applique
+        ensuite le même principe récursivement sur chaque partie.
+        \begin{itemize}
+          \item Racine \cle{A}. Ordre symétrique : \cle{[D B G E H] A [C I F]}.
+                Gauche : 5 nœuds, préordre \cle{B D E G H} ; droite : 3 nœuds, préordre \cle{C F I}.
+          \item Sous-arbre gauche : racine \cle{B}, symétrique \cle{[D] B [G E H]} ;
+                \cle{D} à gauche, et à droite le sous-arbre de préordre \cle{E G H}, symétrique
+                \cle{G E H} : racine \cle{E}, enfants \cle{G} et \cle{H}.
+          \item Sous-arbre droit : racine \cle{C}, symétrique \cle{[\,] C [I F]} : pas d'enfant
+                gauche ; à droite, préordre \cle{F I}, symétrique \cle{I F} : racine \cle{F}
+                avec \cle{I} comme enfant \emph{gauche}.
+        \end{itemize}
+        \begin{center}
+        \begin{forest} arbre
+          [A
+            [B
+              [D]
+              [E [G] [H]]
+            ]
+            [C
+              [, vide]
+              [F [I] [, vide]]
+            ]
+          ]
+        \end{forest}
+        \end{center}
+
+  \item Postordre : \cle{D G H E B I F C A}.
+
+  \item
+\begin{lstlisting}
+// pre[ip .. ip+n-1] et sym[is .. is+n-1] décrivent le même sous-arbre de n noeuds.
+Noeud* construire(const std::vector<char>& pre, int ip,
+                  const std::vector<char>& sym, int is, int n)
+{
+    if (n == 0) return nullptr;                 // cas de base : arbre vide
+
+    Noeud* racine = new Noeud(pre[ip]);         // la racine est en tête du préordre
+
+    int k = is;                                 // position de la racine dans sym
+    while (sym[k] != pre[ip]) ++k;
+    int ng = k - is;                            // taille du sous-arbre gauche
+
+    racine->gauche = construire(pre, ip + 1,      sym, is,    ng);
+    racine->droite = construire(pre, ip + 1 + ng, sym, k + 1, n - ng - 1);
+    return racine;
+}
+
+// Appel initial : construire(pre, 0, sym, 0, pre.size());
+\end{lstlisting}
+
+  \item Chaque appel effectue une recherche linéaire de la racine dans sa portion de l'ordre
+        symétrique. Pour un arbre dégénéré (une « liste »), les portions ont tailles
+        $n, n-1, \dots, 1$, d'où $T(n) = T(n-1) + O(n) = O(n^2)$. Pour un arbre équilibré,
+        $T(n) = 2T(n/2) + O(n) = O(n \log n)$.
+        Pour obtenir $O(n)$ : précalculer une fois un \texttt{std::unordered\_map<char,int>}
+        qui associe chaque clé à son indice dans l'ordre symétrique ; chaque appel trouve alors
+        $k$ en $O(1)$ (en moyenne), et il y a exactement $n$ appels non vides.
+
+  \item Les deux arbres suivants ont le même préordre (\cle{A B}) et le même postordre
+        (\cle{B A}), mais sont différents :
+        \begin{center}
+        \begin{forest} arbre [A [B] [, vide]] \end{forest}
+        \qquad\qquad
+        \begin{forest} arbre [A [, vide] [B]] \end{forest}
+        \end{center}
+        Lorsqu'un nœud n'a qu'un seul enfant, ces deux parcours ne permettent pas de savoir s'il
+        s'agit d'un enfant gauche ou droit. (L'ordre symétrique, lui, les distingue :
+        \cle{B A} contre \cle{A B}.)
+\end{enumerate}
+\fi
+
+% ==================================================================
+\section*{Exercice 3 --- Arbres rouge et noir : insertion et suppression}
+
+On utilise les conventions du cours (Cormen \emph{et al.}) : un nouveau nœud est inséré
+\emph{rouge} comme dans un arbre binaire de recherche, puis l'arbre est corrigé ; lors d'une
+suppression d'un nœud ayant deux enfants, celui-ci est remplacé par son \emph{successeur}
+(le minimum de son sous-arbre droit). Les feuilles NIL sont noires et ne sont pas dessinées.
+
+\begin{enumerate}[label=\alph*)]
+  \item À partir d'un arbre vide, insérez successivement les clés
+        \[ 10,\ 20,\ 30,\ 15,\ 25,\ 5,\ 1,\ 28,\ 27 . \]
+        Pour chaque insertion qui nécessite une correction, indiquez le cas rencontré
+        (oncle rouge : recoloration ; oncle noir : rotation simple ou double) et dessinez
+        l'arbre obtenu. Dessinez l'arbre final.
+  \item Dans l'arbre obtenu en a), supprimez successivement les clés
+        \[ 30,\ 20,\ 28,\ 25 . \]
+        Pour chaque suppression, indiquez le nœud effectivement retiré de l'arbre, le cas
+        de correction rencontré (frère rouge ; frère noir avec deux enfants noirs ; frère noir
+        avec un enfant rouge « intérieur » ; frère noir avec un enfant rouge « extérieur ») et
+        dessinez l'arbre obtenu.
+  \item Quelle est la hauteur noire de l'arbre final de a) ? Vérifiez que toutes les
+        propriétés des arbres rouge et noir sont respectées.
+\end{enumerate}
+
+\ifsolutions
+\solution
+Dans les figures, les nœuds rouges sont en rouge et les nœuds noirs en noir.
+
+\medskip\noindent\textbf{a) Insertions.}
+\begin{itemize}[leftmargin=*]
+  \item \textbf{10} : la racine est recolorée en noir.
+        \textbf{20} : parent noir, rien à faire.
+  \item \textbf{30} : parent 20 rouge, oncle NIL (noir), configuration en ligne droite
+        (droite--droite) $\Rightarrow$ rotation gauche autour de 10, recoloration
+        (20 noir, 10 rouge).
+  \item \textbf{15} : parent 10 rouge, oncle 30 rouge $\Rightarrow$ recoloration :
+        10 et 30 deviennent noirs, 20 rouge ; 20 est la racine, donc recoloré en noir.
+  \item \textbf{25} et \textbf{5} : parent noir, rien à faire.
+\end{itemize}
+\begin{center}
+\begin{forest} rn
+  [20, N [10, R] [30, R]]
+\end{forest}
+\qquad
+\begin{forest} rn
+  [20, N [10, N [, vide] [15, R]] [30, N]]
+\end{forest}
+\qquad
+\begin{forest} rn
+  [20, N [10, N [5, R] [15, R]] [30, N [25, R] [, vide]]]
+\end{forest}\\[2pt]
+{\small Après 30 \hspace{3.2cm} Après 15 \hspace{3.6cm} Après 25 et 5}
+\end{center}
+
+\begin{itemize}[leftmargin=*]
+  \item \textbf{1} : parent 5 rouge, oncle 15 rouge $\Rightarrow$ recoloration : 5 et 15
+        noirs, 10 rouge. Le parent de 10 (20) est noir : terminé.
+  \item \textbf{28} : inséré à droite de 25. Parent 25 rouge, oncle NIL (noir), configuration
+        en zigzag (gauche--droite) $\Rightarrow$ rotation gauche autour de 25, puis rotation
+        droite autour de 30 ; 28 devient noir, 30 rouge.
+  \item \textbf{27} : inséré à droite de 25. Parent 25 rouge, oncle 30 rouge
+        $\Rightarrow$ recoloration : 25 et 30 noirs, 28 rouge. Le parent de 28 (20) est
+        noir : terminé.
+\end{itemize}
+\begin{center}
+\begin{forest} rn
+  [20, N
+    [10, R [5, N [1, R] [, vide]] [15, N]]
+    [30, N [25, R] [, vide]]
+  ]
+\end{forest}
+\qquad
+\begin{forest} rn
+  [20, N
+    [10, R [5, N [1, R] [, vide]] [15, N]]
+    [28, N [25, R] [30, R]]
+  ]
+\end{forest}\\[2pt]
+{\small Après 1 \hspace{5.2cm} Après 28}
+\end{center}
+
+\begin{center}
+\begin{forest} rn
+  [20, N
+    [10, R [5, N [1, R] [, vide]] [15, N]]
+    [28, R [25, N [, vide] [27, R]] [30, N]]
+  ]
+\end{forest}\\[2pt]
+{\small \textbf{Arbre final} (après 27)}
+\end{center}
+
+\medskip\noindent\textbf{b) Suppressions.}
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Supprimer 30} : feuille noire. Elle est remplacée par NIL, qui devient
+        « doublement noir » ($x$, enfant droit de 28). Le frère $w = 25$ est noir ; son enfant
+        extérieur (gauche) est noir et son enfant intérieur (droit, 27) est rouge
+        $\Rightarrow$ \emph{cas 3} : rotation gauche autour de 25 (27 noir, 25 rouge) ;
+        le nouveau frère est 27, dont l'enfant extérieur 25 est rouge $\Rightarrow$
+        \emph{cas 4} : 27 prend la couleur de 28 (rouge), 28 et 25 deviennent noirs,
+        rotation droite autour de 28. Terminé.
+  \item \textbf{Supprimer 20} : deux enfants ; son successeur est 25 (feuille noire).
+        25 prend la place de 20 et sa couleur (noir) ; le nœud effectivement retiré est
+        l'ancienne position de 25, noire $\Rightarrow$ NIL doublement noir, enfant gauche de 27.
+        Frère $w = 28$ noir avec deux enfants noirs (NIL) $\Rightarrow$ \emph{cas 2} :
+        28 devient rouge et le problème remonte à 27. Or 27 est rouge : il est simplement
+        recoloré en noir. Terminé.
+\end{itemize}
+\begin{center}
+\begin{forest} rn
+  [20, N
+    [10, R [5, N [1, R] [, vide]] [15, N]]
+    [27, R [25, N] [28, N]]
+  ]
+\end{forest}
+\qquad
+\begin{forest} rn
+  [25, N
+    [10, R [5, N [1, R] [, vide]] [15, N]]
+    [27, N [, vide] [28, R]]
+  ]
+\end{forest}\\[2pt]
+{\small Après suppression de 30 \hspace{3.5cm} Après suppression de 20}
+\end{center}
+
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Supprimer 28} : feuille rouge, retirée sans aucune correction.
+  \item \textbf{Supprimer 25} : deux enfants ; son successeur est 27 (noir, enfant droit
+        direct de 25, sans enfant). 27 prend la place de 25 et sa couleur (noir) ; un nœud
+        noir a été retiré $\Rightarrow$ NIL doublement noir, enfant droit de 27.
+        Le frère $w = 10$ est \emph{rouge} $\Rightarrow$ \emph{cas 1} : 10 devient noir,
+        27 rouge, rotation droite autour de 27 (10 devient la racine). Le nouveau frère est
+        15, noir avec deux enfants noirs $\Rightarrow$ \emph{cas 2} : 15 devient rouge, le
+        problème remonte à 27, qui est rouge : il est recoloré en noir. Terminé.
+\end{itemize}
+\begin{center}
+\begin{forest} rn
+  [25, N
+    [10, R [5, N [1, R] [, vide]] [15, N]]
+    [27, N]
+  ]
+\end{forest}
+\qquad
+\begin{forest} rn
+  [10, N
+    [5, N [1, R] [, vide]]
+    [27, N [15, R] [, vide]]
+  ]
+\end{forest}\\[2pt]
+{\small Après suppression de 28 \hspace{3.5cm} Après suppression de 25}
+\end{center}
+
+\medskip\noindent\textbf{c)} Hauteur noire (convention de Cormen : nombre de nœuds noirs
+sur un chemin du nœud vers une feuille, NIL compris, sans compter le nœud lui-même) :
+$bh(20) = 2$. Par exemple, $20 \to 10 \to 5 \to 1 \to \text{NIL}$ rencontre 5 et NIL ;
+$20 \to 28 \to 30 \to \text{NIL}$ rencontre 30 et NIL ; $20 \to 28 \to 25 \to 27 \to \text{NIL}$
+rencontre 25 et NIL. Propriétés : la racine est noire ; aucun nœud rouge n'a d'enfant rouge
+(10 a pour enfants 5 et 15, noirs ; 28 a pour enfants 25 et 30, noirs ; 1 et 27 n'ont que des
+NIL) ; tous les chemins vers une feuille NIL ont la même hauteur noire.
+\fi
+
+\end{document}
