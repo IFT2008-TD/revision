@@ -27,6 +27,7 @@
 \colorlet{fondsol}{blue!4}
 \colorlet{traitsol}{blue!50!black}
 \colorlet{tombe}{gray!30}
+\colorlet{fondmod}{orange!35}
 
 \lstset{
   language=C++,
@@ -46,15 +47,20 @@
 \forestset{
   arbre/.style={for tree={circle, draw, minimum size=2.1em, inner sep=1pt,
                 font=\small, s sep=7mm, l sep=5mm}},
+  monceau/.style={for tree={circle, draw, minimum size=2.1em, inner sep=1pt,
+                  font=\small, s sep=3mm, l sep=5mm}},
   rn/.style={for tree={circle, draw, minimum size=2.1em, inner sep=1pt,
              font=\small\bfseries, s sep=6mm, l sep=5mm}},
   R/.style={fill=rbrouge, text=white, draw=bordrouge},
   N/.style={fill=black, text=white},
+  M/.style={fill=fondmod},
   vide/.style={no edge, draw=none, fill=none, text=white}
 }
 
 \newcommand{\solution}{\par\medskip\noindent\textcolor{traitsol}{\textbf{Solution.}}\quad}
 \newcommand{\cle}[1]{\texttt{#1}}
+% Marque un exercice, une partie ou un item « pour aller plus loin »
+\newcommand{\plusloin}{\textcolor{rbrouge}{$\bigstar$}}
 
 \title{IFT-2008 --- Algorithmes et structures de données\\[2pt]
 \large Exercices de révision pour l'examen final\ifsolutions\ (avec solutions)\fi}
@@ -62,6 +68,16 @@
 
 \begin{document}
 \maketitle
+
+\begin{center}
+\fcolorbox{traitsol}{fondsol}{\begin{minipage}{0.92\linewidth}
+\textbf{Comment utiliser ce document.} Les questions sans marque sont des exercices de base :
+il faut savoir les faire pour l'examen. L'étoile \plusloin{} signale les questions
+\emph{pour aller plus loin} : elles sont plus difficiles et servent à approfondir la
+matière. Une étoile dans le titre d'un exercice ou d'une partie s'applique à toutes ses
+questions.
+\end{minipage}}
+\end{center}
 
 % ==================================================================
 \section*{Exercice 1 --- Table de dispersion, adressage ouvert et sondage quadratique}
@@ -91,7 +107,7 @@ cette case vide.
         n'allait pas au bout de la séquence de sondage, c'est-à-dire si elle insérait la clé
         dans la première case « supprimée » rencontrée ? Quelle serait la conséquence d'une
         suppression ultérieure de $31$ ?
-  \item Montrez que si $m$ est premier et que le facteur de charge vérifie
+  \item \plusloin\ Montrez que si $m$ est premier et que le facteur de charge vérifie
         $\lambda \le \tfrac12$, une insertion trouve toujours une case libre. (Indice : montrez
         que les positions $h_0(k), h_1(k), \dots, h_{\lfloor m/2 \rfloor}(k)$ sont toutes distinctes.)
   \item Pourquoi est-il important que $m$ soit premier ? Illustrez en donnant l'ensemble des
@@ -169,7 +185,7 @@ cette case vide.
         séquence de sondage jusqu'à la clé ou jusqu'à une case vide avant de conclure qu'une
         clé est absente.
 
-  \item Supposons $h_i(k) = h_j(k)$ avec $0 \le i < j \le \lfloor m/2 \rfloor$. Alors
+  \item \plusloin\ Supposons $h_i(k) = h_j(k)$ avec $0 \le i < j \le \lfloor m/2 \rfloor$. Alors
         $i^2 \equiv j^2 \pmod m$, donc $m \mid (j-i)(j+i)$. Comme $m$ est premier, $m$ divise
         $j-i$ ou $j+i$. Or $0 < j - i < m$ et $0 < j + i \le 2\lfloor m/2\rfloor < m$ ($m$
         impair), contradiction. Les $\lfloor m/2\rfloor + 1 = \lceil m/2 \rceil$ premières
@@ -215,7 +231,7 @@ struct Noeud {
     explicit Noeud(char c) : cle(c), gauche(nullptr), droite(nullptr) {}
 };
 \end{lstlisting}
-  \item Quelle est la complexité de votre fonction dans le pire cas ? Comment la ramener à
+  \item \plusloin\ Quelle est la complexité de votre fonction dans le pire cas ? Comment la ramener à
         $O(n)$ ?
   \item Montrez par un contre-exemple que le préordre et le postordre ne suffisent pas, en
         général, à déterminer un arbre binaire de façon unique.
@@ -276,7 +292,7 @@ Noeud* construire(const std::vector<char>& pre, int ip,
 // Appel initial : construire(pre, 0, sym, 0, pre.size());
 \end{lstlisting}
 
-  \item Chaque appel effectue une recherche linéaire de la racine dans sa portion de l'ordre
+  \item \plusloin\ Chaque appel effectue une recherche linéaire de la racine dans sa portion de l'ordre
         symétrique. Pour un arbre dégénéré (une « liste »), les portions ont tailles
         $n, n-1, \dots, 1$, d'où $T(n) = T(n-1) + O(n) = O(n^2)$. Pour un arbre équilibré,
         $T(n) = 2T(n/2) + O(n) = O(n \log n)$.
@@ -458,7 +474,7 @@ NIL) ; tous les chemins vers une feuille NIL ont la même hauteur noire.
 \fi
 
 % ==================================================================
-\section*{Exercice 4 --- Table de hachage et attaque par collisions}
+\section*{Exercice 4 --- Table de hachage et attaque par collisions \plusloin}
 
 Alice développe une application web en Python. Pour chaque requête, les paramètres reçus
 (des chaînes de caractères choisies par le client) sont rangés dans sa propre table de
@@ -722,7 +738,7 @@ class TableHachage:
 \fi
 
 % ==================================================================
-\section*{Exercice 5 --- Partition et construction récursive d'un arbre binaire de recherche}
+\section*{Exercice 5 --- Partition et construction récursive d'un arbre binaire de recherche \plusloin}
 
 On considère des listes Python d'éléments \emph{distincts} et comparables.
 
@@ -926,6 +942,389 @@ def construire(e):
                 arbre d'appels récursifs, et le parcours en ordre symétrique de l'arbre donne
                 la liste triée.
         \end{itemize}
+\end{enumerate}
+\fi
+
+% ==================================================================
+\section*{Exercice 6 --- Monceau (\emph{heap}) : construction, vecteur et applications}
+
+Un \emph{monceau max} (\emph{max-heap}) est un arbre binaire \emph{complet} (tous les niveaux
+sont pleins, sauf éventuellement le dernier, qui est rempli de gauche à droite) dans lequel la
+clé de chaque nœud est supérieure ou égale à celles de ses enfants. On considère les 10 clés
+suivantes, dans cet ordre :
+\begin{center}
+  \cle{12 \ 7 \ 25 \ 15 \ 30 \ 9 \ 42 \ 3 \ 18 \ 21}
+\end{center}
+
+\paragraph{Partie A --- Opérations sur l'arbre.}
+\begin{enumerate}[label=\alph*)]
+  \item Placez les 10 clés dans un arbre binaire complet, niveau par niveau et de gauche à
+        droite. Appliquez ensuite \texttt{build\_heap} : on fait descendre (tamisage vers le
+        bas) chaque nœud interne, en partant du \emph{dernier parent} et en remontant jusqu'à
+        la racine. Indiquez les échanges effectués à chaque étape et dessinez le monceau
+        obtenu.
+  \item Insérez la clé \cle{35} dans le monceau obtenu en a). Dessinez l'arbre avant et après
+        la remontée.
+  \item Effectuez \texttt{extract\_max} sur le monceau obtenu en b). Dessinez l'arbre avant et
+        après la descente.
+  \item Donnez la complexité dans le pire cas de l'insertion, de \texttt{extract\_max} et de
+        \texttt{build\_heap}. Pourquoi \texttt{build\_heap} est-il préférable à $n$ insertions
+        successives ?
+\end{enumerate}
+
+\paragraph{Partie B --- Représentation dans un vecteur.}
+\begin{enumerate}[label=\alph*),resume]
+  \item Donnez le vecteur (indices à partir de 0) qui représente le monceau obtenu en c).
+        Pourquoi peut-on se passer de pointeurs pour un arbre complet, mais pas pour un arbre
+        binaire quelconque ?
+  \item Donnez, pour un nœud d'indice $i$ dans un monceau de $n$ éléments, les formules de
+        l'indice de son parent, de son enfant gauche et de son enfant droit, ainsi que la
+        condition pour que chacun existe. Vérifiez-les sur le nœud de clé \cle{21}. Que
+        deviennent ces formules si les indices commencent à 1 ?
+  \item Donnez l'indice du \emph{dernier parent} (le dernier nœud qui possède au moins un
+        enfant) en fonction de $n$, et justifiez la formule. Combien le monceau compte-t-il
+        de feuilles, et à quels indices se trouvent-elles ?
+  \item En utilisant les formules de f) et g), écrivez en C++ les fonctions
+        \texttt{descendre}, \texttt{monter}, \texttt{construire} (\texttt{build\_heap}),
+        \texttt{inserer} et \texttt{extraireMax}, qui opèrent sur un
+        \texttt{std::vector<int>}.
+\end{enumerate}
+
+\paragraph{Partie C --- Réflexion \plusloin.}
+\begin{enumerate}[label=\alph*),resume]
+  \item \emph{Recherche du minimum.} On veut trouver la plus petite clé d'un monceau
+        \emph{max} de $n$ éléments.
+        \begin{enumerate}[label=\roman*.]
+          \item Faut-il examiner tous les éléments du vecteur, ou seulement une partie ?
+                Laquelle, et pourquoi ?
+          \item Combien de comparaisons de clés effectue-t-on ? Quelle est la complexité de
+                cette recherche ? Peut-on faire mieux ?
+          \item Appliquez votre méthode au vecteur obtenu en e).
+        \end{enumerate}
+  \item \emph{Les $N$ plus petites lectures.} Un capteur produit une très longue série de $M$
+        lectures (plusieurs millions), qu'on reçoit une à la fois et qu'on ne peut pas
+        toutes garder en mémoire. On veut connaître, à la fin, les $N$ plus petites lectures
+        de la série, avec $N \ll M$.
+        \begin{enumerate}[label=\roman*.]
+          \item Expliquez comment y arriver avec un monceau \emph{max} de taille $N$. Que
+                fait-on à l'arrivée de chaque lecture ?
+          \item Il peut sembler étrange d'utiliser un monceau \emph{max} pour trouver les plus
+                \emph{petites} valeurs. Pourquoi un monceau min de taille $N$ ne convient-il
+                pas ?
+          \item Simulez votre algorithme avec $N = 4$ sur la série des 10 clés du début de
+                l'exercice.
+          \item Donnez la complexité en temps et en mémoire, et comparez avec la solution qui
+                consiste à trier toutes les lectures.
+        \end{enumerate}
+\end{enumerate}
+
+\ifsolutions
+\solution
+\begin{enumerate}[label=\alph*)]
+  \item L'arbre initial est à gauche. Il a $n = 10$ nœuds, dont 5 nœuds internes : le dernier
+        parent est \cle{30} (le parent de la dernière feuille, \cle{21}). On traite donc,
+        dans l'ordre, les nœuds qui contiennent au départ \cle{30}, \cle{15}, \cle{25},
+        \cle{7} et \cle{12}. Chaque fois, on échange la clé avec le \emph{plus grand} de ses
+        enfants tant que celui-ci lui est supérieur.
+        \begin{center}\small
+        \begin{tabular}{c l l}
+          Nœud traité & Échanges & Contenu, niveau par niveau \\ \hline
+          \cle{30} & aucun ($30 \ge 21$)            & \cle{12 7 25 15 30 9 42 3 18 21} \\
+          \cle{15} & \cle{15}$\leftrightarrow$\cle{18} & \cle{12 7 25 18 30 9 42 3 15 21} \\
+          \cle{25} & \cle{25}$\leftrightarrow$\cle{42} & \cle{12 7 42 18 30 9 25 3 15 21} \\
+          \cle{7}  & \cle{7}$\leftrightarrow$\cle{30}, \cle{7}$\leftrightarrow$\cle{21}
+                   & \cle{12 30 42 18 21 9 25 3 15 7} \\
+          \cle{12} & \cle{12}$\leftrightarrow$\cle{42}, \cle{12}$\leftrightarrow$\cle{25}
+                   & \cle{42 30 25 18 21 9 12 3 15 7} \\
+        \end{tabular}
+        \end{center}
+        Au total 6 échanges. Arbre initial (à gauche) et monceau obtenu (à droite) :
+        \begin{center}
+        \begin{forest} monceau
+          [12
+            [7
+              [15 [3] [18]]
+              [30 [21] [, vide]]
+            ]
+            [25 [9] [42]]
+          ]
+        \end{forest}
+        \qquad
+        \begin{forest} monceau
+          [42
+            [30
+              [18 [3] [15]]
+              [21 [7] [, vide]]
+            ]
+            [25 [9] [12]]
+          ]
+        \end{forest}
+        \end{center}
+        Il faut traiter les nœuds de bas en haut : quand on fait descendre une clé, ses deux
+        sous-arbres doivent déjà être des monceaux.
+
+  \item La nouvelle clé est placée dans la première position libre du dernier niveau, pour
+        que l'arbre reste complet : \cle{35} devient l'enfant droit de \cle{21}. On la fait
+        ensuite remonter tant qu'elle est supérieure à son parent :
+        \cle{35}$\leftrightarrow$\cle{21}, puis \cle{35}$\leftrightarrow$\cle{30} ; on
+        s'arrête car $42 \ge 35$.
+        \begin{center}
+        \begin{forest} monceau
+          [42
+            [30
+              [18 [3] [15]]
+              [21 [7] [35, M]]
+            ]
+            [25 [9] [12]]
+          ]
+        \end{forest}
+        \qquad
+        \begin{forest} monceau
+          [42
+            [35, M
+              [18 [3] [15]]
+              [30 [7] [21]]
+            ]
+            [25 [9] [12]]
+          ]
+        \end{forest}
+        \end{center}
+
+  \item Le maximum est à la racine : on retourne \cle{42}. Pour que l'arbre reste complet,
+        c'est la \emph{dernière feuille} (\cle{21}) qu'on retire, et on place sa clé à la
+        racine. On la fait ensuite descendre en l'échangeant avec le plus grand de ses
+        enfants : \cle{21}$\leftrightarrow$\cle{35}, puis \cle{21}$\leftrightarrow$\cle{30} ;
+        on s'arrête car $21 \ge 7$.
+        \begin{center}
+        \begin{forest} monceau
+          [21, M
+            [35
+              [18 [3] [15]]
+              [30 [7] [, vide]]
+            ]
+            [25 [9] [12]]
+          ]
+        \end{forest}
+        \qquad
+        \begin{forest} monceau
+          [35
+            [30
+              [18 [3] [15]]
+              [21, M [7] [, vide]]
+            ]
+            [25 [9] [12]]
+          ]
+        \end{forest}
+        \end{center}
+
+  \item Un arbre complet de $n$ nœuds a une hauteur $\lfloor \log_2 n \rfloor$. L'insertion
+        fait remonter une clé le long d'un seul chemin, et \texttt{extract\_max} en fait
+        descendre une le long d'un seul chemin : $O(\log n)$ dans les deux cas.
+
+        \texttt{build\_heap} est en $O(n)$. Un nœud de hauteur $h$ descend d'au plus $h$
+        niveaux, et il y a au plus $\lceil n / 2^{h+1} \rceil$ nœuds de hauteur $h$ : la
+        moitié des nœuds sont des feuilles et ne coûtent rien, le quart descendent d'au plus
+        un niveau, et ainsi de suite. Le coût total est borné par
+        \[
+          \sum_{h \ge 0} \left\lceil \frac{n}{2^{h+1}} \right\rceil O(h)
+          = O\!\left(n \sum_{h \ge 0} \frac{h}{2^{h}}\right) = O(n),
+          \qquad\text{car } \sum_{h \ge 0} \frac{h}{2^h} = 2 .
+        \]
+        Avec $n$ insertions successives, c'est l'inverse : les nœuds les plus nombreux (ceux
+        du bas) sont ceux qui peuvent remonter le plus loin. Dans le pire cas (clés insérées
+        en ordre croissant), le coût est $\Theta(n \log n)$.
+
+  \item Le vecteur contient les clés de l'arbre lues niveau par niveau :
+        \begin{center}
+        \begin{tabular}{l|*{10}{c}}
+          Indice & 0 & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 \\ \hline
+          Clé & \cle{35} & \cle{30} & \cle{25} & \cle{18} & \cle{21} & \cle{9} & \cle{12}
+              & \cle{3} & \cle{15} & \cle{7}
+        \end{tabular}
+        \end{center}
+        Comme l'arbre est complet, ce
+        parcours ne laisse aucun trou : la position d'un nœud dans le vecteur suffit à
+        déterminer sa place dans l'arbre, et donc celles de son parent et de ses enfants.
+        Dans un arbre quelconque, il faudrait réserver une case pour chaque nœud absent : un
+        arbre dégénéré de $n$ nœuds demanderait un vecteur de taille $2^n - 1$.
+
+  \item Avec des indices à partir de 0 :
+        \begin{center}
+        \begin{tabular}{l l l}
+          & Formule & Existe si \\ \hline
+          Parent        & $\lfloor (i - 1)/2 \rfloor$ & $i > 0$ \\
+          Enfant gauche & $2i + 1$                    & $2i + 1 < n$ \\
+          Enfant droit  & $2i + 2$                    & $2i + 2 < n$ \\
+        \end{tabular}
+        \end{center}
+        La clé \cle{21} est à l'indice 4. Son parent est à l'indice
+        $\lfloor 3/2 \rfloor = 1$ : c'est \cle{30}. Son enfant gauche est à l'indice 9 :
+        c'est \cle{7}. Son enfant droit serait à l'indice $10 \ge n$ : il n'existe pas. Cela
+        correspond bien à l'arbre de c).
+
+        Avec des indices à partir de 1, les formules sont plus simples : parent
+        $\lfloor i/2 \rfloor$ (si $i > 1$), enfant gauche $2i$, enfant droit $2i + 1$ (s'ils
+        sont $\le n$).
+
+  \item Le dernier parent est le parent du dernier élément, d'indice $n - 1$ :
+        \[
+          \left\lfloor \frac{(n - 1) - 1}{2} \right\rfloor
+          = \left\lfloor \frac{n}{2} \right\rfloor - 1 .
+        \]
+        En effet, un nœud $i$ a au moins un enfant si et seulement si $2i + 1 \le n - 1$,
+        c'est-à-dire $i \le \lfloor n/2 \rfloor - 1$. Les nœuds internes occupent donc les
+        indices $0$ à $\lfloor n/2 \rfloor - 1$, et les feuilles les indices
+        $\lfloor n/2 \rfloor$ à $n - 1$ : il y a $\lfloor n/2 \rfloor$ nœuds internes et
+        $\lceil n/2 \rceil$ feuilles. Ici, $n = 10$ : le dernier parent est à l'indice 4
+        (\cle{21}) et les 5 feuilles sont aux indices 5 à 9. (Avec des indices à partir de
+        1, le dernier parent est à l'indice $\lfloor n/2 \rfloor$.)
+
+  \item Les quatre premières fonctions traduisent directement les formules.
+\begin{lstlisting}
+int parent(int i)        { return (i - 1) / 2; }    // précondition : i > 0
+int gauche(int i)        { return 2 * i + 1; }
+int droite(int i)        { return 2 * i + 2; }
+int dernierParent(int n) { return n / 2 - 1; }      // -1 s'il n'y a aucun parent
+
+// Fait descendre v[i] ; ses deux sous-arbres sont déjà des monceaux.
+void descendre(std::vector<int>& v, int i)
+{
+    int n = v.size();
+    while (gauche(i) < n) {                          // i n'est pas une feuille
+        int m = gauche(i);                           // m : le plus grand des enfants
+        if (droite(i) < n && v[droite(i)] > v[m]) m = droite(i);
+        if (v[i] >= v[m]) return;                    // la propriété est rétablie
+        std::swap(v[i], v[m]);
+        i = m;
+    }
+}
+
+// Fait remonter v[i] tant qu'il est plus grand que son parent.
+void monter(std::vector<int>& v, int i)
+{
+    while (i > 0 && v[parent(i)] < v[i]) {
+        std::swap(v[i], v[parent(i)]);
+        i = parent(i);
+    }
+}
+
+void construire(std::vector<int>& v)                 // build_heap, O(n)
+{
+    for (int i = dernierParent(v.size()); i >= 0; --i)
+        descendre(v, i);
+}
+
+void inserer(std::vector<int>& v, int x)             // O(log n)
+{
+    v.push_back(x);                                  // nouvelle dernière feuille
+    monter(v, v.size() - 1);
+}
+
+int extraireMax(std::vector<int>& v)                 // O(log n) ; v non vide
+{
+    int max = v[0];
+    v[0] = v.back();                                 // dernière feuille à la racine
+    v.pop_back();
+    descendre(v, 0);
+    return max;
+}
+\end{lstlisting}
+        Appliquée au vecteur \texttt{\{12, 7, 25, 15, 30, 9, 42, 3, 18, 21\}}, la fonction
+        \texttt{construire} effectue exactement les échanges de a).
+
+  \item \begin{enumerate}[label=\roman*.]
+          \item Seulement les \emph{feuilles}. Un nœud interne a au moins un enfant, dont la
+                clé lui est inférieure ou égale : il existe donc toujours une feuille qui
+                contient une clé minimale (on descend d'enfant en enfant à partir de n'importe
+                quel nœud, sans jamais augmenter). D'après g), les feuilles sont les éléments
+                d'indices $\lfloor n/2 \rfloor$ à $n - 1$ : on ne parcourt que la seconde
+                moitié du vecteur.
+          \item Il y a $\lceil n/2 \rceil$ feuilles, donc $\lceil n/2 \rceil - 1$
+                comparaisons, au lieu de $n - 1$ pour un vecteur quelconque. On divise le
+                travail par deux, mais la recherche reste en $\Theta(n)$.
+
+                On ne peut pas faire mieux. La propriété du monceau ne compare un nœud qu'à
+                ses ancêtres et à ses descendants : elle ne dit rien de l'ordre des feuilles
+                entre elles, et le minimum peut être n'importe laquelle. Chaque feuille qui
+                n'est pas le minimum doit donc avoir été trouvée plus grande qu'une autre clé
+                dans au moins une comparaison, ce qui en demande $\lceil n/2 \rceil - 1$.
+                Un monceau max donne le maximum en $O(1)$, mais il n'est d'aucune aide pour
+                le minimum : si on a besoin des deux, il faut une autre structure (un arbre
+                de recherche équilibré, par exemple).
+          \item $n = 10$ : les feuilles sont aux indices 5 à 9, soit
+                \cle{9}, \cle{12}, \cle{3}, \cle{15}, \cle{7}. Le minimum est \cle{3}, trouvé
+                en 4 comparaisons. Remarquez qu'il n'est pas dans la dernière case, ni même
+                forcément au dernier niveau en général.
+        \end{enumerate}
+
+  \item \begin{enumerate}[label=\roman*.]
+          \item Le monceau contient en tout temps les $N$ plus petites lectures reçues
+                jusqu'ici. Sa racine est la plus \emph{grande} d'entre elles : c'est le seuil
+                à battre pour entrer dans le monceau. Pour chaque lecture $x$ :
+                \begin{itemize}
+                  \item si le monceau contient moins de $N$ éléments, on insère $x$ ;
+                  \item sinon, si $x$ est inférieur à la racine, la racine ne fait plus
+                        partie des $N$ plus petites : on la remplace par $x$, qu'on fait
+                        descendre ;
+                  \item sinon, on ignore $x$ : il y a déjà $N$ lectures qui lui sont
+                        inférieures ou égales.
+                \end{itemize}
+\begin{lstlisting}
+std::vector<double> plusPetites(std::istream& flux, std::size_t N)
+{
+    std::vector<double> resultat;
+    if (N == 0) return resultat;
+
+    std::priority_queue<double> monceau;     // monceau max par défaut
+    double x;
+    while (flux >> x) {
+        if (monceau.size() < N) {
+            monceau.push(x);
+        } else if (x < monceau.top()) {      // x bat le seuil
+            monceau.pop();                   // on retire la plus grande
+            monceau.push(x);
+        }
+    }
+    while (!monceau.empty()) {               // en ordre décroissant
+        resultat.push_back(monceau.top());
+        monceau.pop();
+    }
+    return resultat;
+}
+\end{lstlisting}
+          \item La seule lecture qu'on a besoin de consulter et de retirer est la plus
+                \emph{grande} des $N$ lectures conservées : c'est elle qu'une nouvelle
+                lecture doit battre, et c'est elle qui est évincée. Un monceau max la donne
+                en $O(1)$ et la retire en $O(\log N)$. Dans un monceau min, la racine serait
+                la plus petite lecture, qu'on ne veut justement jamais retirer ; la plus
+                grande se cacherait parmi les feuilles, et il faudrait $\Theta(N)$ pour la
+                trouver, d'après i). (Un monceau min contenant les $M$ lectures, dont on
+                extrairait $N$ fois le minimum, donnerait le bon résultat, mais avec une
+                mémoire en $\Theta(M)$.)
+          \item Avec $N = 4$ (le monceau est donné sous forme de vecteur) :
+                \begin{center}
+                \begin{tabular}{c l l}
+                  Lecture & Action & Monceau \\ \hline
+                  \cle{12} & insertion                       & \cle{12} \\
+                  \cle{7}  & insertion                       & \cle{12 7} \\
+                  \cle{25} & insertion                       & \cle{25 7 12} \\
+                  \cle{15} & insertion                       & \cle{25 15 12 7} \\
+                  \cle{30} & ignorée ($30 \ge 25$)           & \cle{25 15 12 7} \\
+                  \cle{9}  & remplace \cle{25}               & \cle{15 9 12 7} \\
+                  \cle{42} & ignorée ($42 \ge 15$)           & \cle{15 9 12 7} \\
+                  \cle{3}  & remplace \cle{15}               & \cle{12 9 3 7} \\
+                  \cle{18} & ignorée ($18 \ge 12$)           & \cle{12 9 3 7} \\
+                  \cle{21} & ignorée ($21 \ge 12$)           & \cle{12 9 3 7} \\
+                \end{tabular}
+                \end{center}
+                Les 4 plus petites lectures sont \cle{3}, \cle{7}, \cle{9} et \cle{12}.
+          \item Chaque lecture coûte une comparaison avec la racine, plus au pire une
+                descente en $O(\log N)$ : $O(M \log N)$ en temps dans le pire cas (série
+                décroissante), et $O(N)$ en mémoire. Trier toutes les lectures coûte
+                $O(M \log M)$ en temps et surtout $\Theta(M)$ en mémoire, ce que l'énoncé
+                interdit. En pratique, la plupart des lectures sont rejetées par la seule
+                comparaison avec la racine, en $O(1)$, dès que le seuil est devenu assez bas.
+        \end{enumerate}
 \end{enumerate}
 \fi
 
